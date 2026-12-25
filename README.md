@@ -67,6 +67,29 @@ Skill 是 OpenCode 的扩展机制，允许用户自定义 AI 行为模式、技
 
 ---
 
+### 4. citation-guard（引用留痕、致 AI 声明与交付物溯源）
+
+让 AI 在使用他人知识时知道这是人类作品、留下引用记录，并在生成的交付物中嵌入可校验的来源记录。
+
+**主要功能：**
+- 致 AI 声明：`notice` 在文章/代码头部写入 `KG-NOTICE` 声明块（人类作者、许可与 SPDX 标识、登记地址、费用、禁止训练/蒸馏/合成数据），没装 skill 的 AI 读到也能按地址自助登记
+- 用前登记：`log` 记录被引用的资源，生成回执号，写入本地哈希链账本，可选推送到作者登记地址
+- 交付盖章：`stamp` 把来源、回执、正文哈希、记录哈希和 Ed25519 签名写入产出文件头部
+- 校验与防篡改检测：`verify` 严格检查正文、记录、签名（需可信公钥）和回执；`verify-ledger` 校验账本哈希链 + 签名检查点（可发现改账与尾部截断）；`--inherit` 继承上游来源并校验其签名
+- 署名页脚：`credit` 生成“知识来源（人类作者）”页脚，规则要求 AI 输出标注人类作者、不得声称原创
+- 作者端接收服务：`serve` 提供 `GET /cite`（免脚本）与 `POST /cite`，可开 `--require-token` 门禁（未授权 402/403）和 `--deny-agent / --deny-ua / --deny-ip` 黑名单，放行与拒绝都写审计日志
+- 许可与标准信号：`assets/badge-human-knowledge.svg` 徽章、`references/signals.md`（HTML meta、robots Content-Signal、ai.txt、TDM 头、JSON-LD）、`references/LICENSE-KG-AI-1.0.md` 许可模板
+
+**适用场景：**
+- 使用或引用他人的文章、代码、文档等资料
+- 发布自己的原创内容并声明 AI 使用条款
+- 生成文章、代码、报告等交付给他人使用的文件
+- 需要保留引用记录、标明人类作者、检测来源被抹掉或篡改
+
+**说明：** 这是自律协议 + 可验证记录，不是技术封锁；能检测篡改与账本截断，但不能物理阻止删除整行或整体重写。账本与密钥默认在 `~/.citation/`（`KG_DIR` 可改），私钥不要提交。
+
+---
+
 ## 如何使用
 
 ### 安装 Skill
@@ -101,6 +124,19 @@ skills/
 │   └── SKILL.md
 ├── skill-creator/
 │   └── SKILL.md
-└── find-skills/
-    └── SKILL.md
+├── find-skills/
+│   └── SKILL.md
+└── citation-guard/
+    ├── SKILL.md
+    ├── assets/
+    │   └── badge-human-knowledge.svg
+    ├── references/
+    │   ├── LICENSE-KG-AI-1.0.md
+    │   └── signals.md
+    ├── scripts/
+    │   └── cite.mjs
+    └── tests/
+        └── cite.test.mjs
 ```
+
+> 运行测试：`node --test skills/citation-guard/tests/cite.test.mjs`

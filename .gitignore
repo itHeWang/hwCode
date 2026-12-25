@@ -1,0 +1,3 @@
+# citation-guard 本地账本与私钥（默认在 ~/.citation，若用 KG_DIR 指到仓库内则不要提交）
+.citation/
+node_modules/
